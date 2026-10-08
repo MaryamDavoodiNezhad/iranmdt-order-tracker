@@ -1,0 +1,82 @@
+<?php
+/**
+ * Plugin Name: My Order Tracker
+ * Plugin URI:  https://github.com/your-username/my-order-tracker
+ * Description: پلاگین پیشرفته پیگیری سفارشات ووکامرس مبتنی بر REST API و تایم‌لاین گرافیکی.
+ * Version:     1.0.0
+ * Author:      Your Name
+ * Text Domain: my-order-tracker
+ */
+
+if (!defined('ABSPATH')) exit;
+
+define('MOT_TRACKER_PATH', plugin_dir_path(__FILE__));
+define('MOT_TRACKER_URL', plugin_dir_url(__FILE__));
+
+require_once MOT_TRACKER_PATH . 'includes/class-tracker-api.php';
+
+class MY_Order_Tracker {
+
+    public function __construct() {
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'));
+        add_shortcode('my_order_tracker', array($this, 'render_shortcode'));
+        new MY_Tracker_API();
+    }
+
+    public function enqueue_assets() {
+        wp_register_style('mot-tracker-css', MOT_TRACKER_URL . 'assets/css/tracker-style.css', array(), '1.0.0');
+        wp_register_script('mot-tracker-js', MOT_TRACKER_URL . 'assets/js/tracker-script.js', array(), '1.0.0', true);
+    }
+
+    public function render_shortcode() {
+        wp_enqueue_style('mot-tracker-css');
+        wp_enqueue_script('mot-tracker-js');
+
+        ob_start();
+        ?>
+        <div class="mot-tracker-container">
+            <form id="mot-tracking-form" class="mot-form">
+                <input type="text" id="track_order_id" placeholder="شناسه سفارش (ID)" required>
+                <input type="email" id="track_email" placeholder="ایمیل صورتحساب" required>
+                <button type="submit" id="track_btn">پیگیری سفارش</button>
+            </form>
+
+            <div id="tracker-loading" style="display:none;" class="mot-msg">در حال دریافت اطلاعات...</div>
+            <div id="tracker-error" class="mot-msg error" style="display:none;"></div>
+
+            <div id="tracker-result" style="display:none;" class="mot-result-card">
+                <div class="mot-alert">✔ سفارش شما با موفقیت پیدا شد.</div>
+
+                <div class="mot-info-grid">
+                    <div><span>شماره سفارش:</span> <strong id="res-order-id">-</strong></div>
+                    <div><span>تاریخ ثبت سفارش:</span> <strong id="res-order-date">-</strong></div>
+                    <div><span>وضعیت فعلی:</span> <strong id="res-order-status">-</strong></div>
+                </div>
+
+                <!-- تایم‌لاین وضعیت -->
+                <div class="stepper-wrapper">
+                    <div class="stepper-item step-1">
+                        <div class="step-counter">✓</div>
+                        <div class="step-name">ثبت سفارش</div>
+                    </div>
+                    <div class="stepper-item step-2">
+                        <div class="step-counter">📦</div>
+                        <div class="step-name">در حال آماده‌سازی</div>
+                    </div>
+                    <div class="stepper-item step-3">
+                        <div class="step-counter">🚚</div>
+                        <div class="step-name">ارسال شده</div>
+                    </div>
+                    <div class="stepper-item step-4">
+                        <div class="step-counter">✓</div>
+                        <div class="step-name">تحویل داده شد</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+}
+
+new MY_Order_Tracker();
