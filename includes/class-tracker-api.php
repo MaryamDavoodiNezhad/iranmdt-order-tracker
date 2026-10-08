@@ -1,0 +1,51 @@
+<?php
+if (!defined('ABSPATH')) exit;
+
+class MY_Tracker_API {
+
+    public function __construct() {
+        add_action('rest_api_init', array($this, 'register_routes'));
+    }
+
+    public function register_routes() {
+        register_rest_route('custom/v1', '/track-order', array(
+            'methods'             => 'POST',
+            'callback'            => array($this, 'get_order_status'),
+            'permission_callback' => '__return_true',
+        ));
+    }
+
+    public function get_order_status($request) {
+        $order_id      = sanitize_text_field($request->get_param('order_id'));
+        $billing_email = sanitize_email($request->get_param('email'));
+
+        if (empty($order_id) || empty($billing_email)) {
+            return new WP_Error('missing_params', 'لطفاً تمامی فیلدها را پر کنید.', array('status' => 400));
+        }
+
+        $order = wc_get_order($order_id);
+
+        if (!$order || strtolower($order->get_billing_email()) !== strtolower($billing_email)) {
+            return new WP_Error('not_found', 'سفارشی با این اطلاعات یافت نشد.', array('status' => 404));
+        }
+
+        $status = $order->get_status();
+
+        $step_map = array(
+            'pending'    => 1,
+            'processing' => 2,
+            'on-hold'    => 2,
+            'completed'  => 4,
+        );
+
+        $current_step = isset($step_map[$status]) ? $step_map[$status] : 1;
+
+        return array(
+            'success'        => true,
+            'order_number'   => $order->get_order_number(),
+            'date_created'   => wc_format_datetime($order->get_date_created(), 'Y/m/d'),
+            'current_status' => wc_get_order_status_name($status),
+            'current_step'   => $current_step,
+        );
+    }
+}
