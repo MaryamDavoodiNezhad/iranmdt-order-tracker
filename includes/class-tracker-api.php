@@ -1,6 +1,11 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+/**
+ * @method static \WC_Order|false wc_get_order(mixed $the_order = false)
+ * @method static string wc_format_datetime(\WC_DateTime $date, string $format = '')
+ * @method static string wc_get_order_status_name(string $status)
+ */
 class MY_Tracker_API {
 
     public function __construct() {
@@ -44,12 +49,31 @@ class MY_Tracker_API {
 
         $current_step = isset($step_map[$status]) ? $step_map[$status] : 1;
 
+        // دریافت لیست اقلام سفارش و لینک محصول
+        $items = array();
+        foreach ($order->get_items() as $item) {
+            /** @var WC_Order_Item_Product $item */
+            $product   = $item->get_product();
+            $permalink = $product ? $product->get_permalink() : '#';
+
+            $items[] = array(
+                'name'      => $item->get_name(),
+                'permalink' => $permalink,
+                'quantity'  => $item->get_quantity(),
+                'total'     => wc_price($item->get_total()),
+            );
+        }
+
         return array(
             'success'        => true,
             'order_number'   => $order->get_order_number(),
             'date_created'   => function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created(), 'Y/m/d') : '',
             'current_status' => function_exists('wc_get_order_status_name') ? wc_get_order_status_name($status) : $status,
             'current_step'   => $current_step,
+            'shipping_total' => wc_price($order->get_shipping_total()),
+            'grand_total'    => wc_price($order->get_total()),
+            'payment_method' => $order->get_payment_method_title(),
+            'items'          => $items,
         );
     }
 }
