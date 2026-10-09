@@ -1,6 +1,12 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+/**
+ * @method static \WC_Order|false wc_get_order(mixed $the_order = false)
+ * @method static string wc_format_datetime(\WC_DateTime $date, string $format = '')
+ * @method static string wc_get_order_status_name(string $status)
+ */
+
 class MY_Tracker_API {
 
     public function __construct() {
