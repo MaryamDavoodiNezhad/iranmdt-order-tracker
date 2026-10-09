@@ -1,12 +1,6 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-/**
- * @method static \WC_Order|false wc_get_order(mixed $the_order = false)
- * @method static string wc_format_datetime(\WC_DateTime $date, string $format = '')
- * @method static string wc_get_order_status_name(string $status)
- */
-
 class MY_Tracker_API {
 
     public function __construct() {
@@ -15,7 +9,7 @@ class MY_Tracker_API {
 
     public function register_routes() {
         register_rest_route('custom/v1', '/track-order', array(
-            'methods'             => 'POST',
+            'methods'             => array('GET', 'POST'),
             'callback'            => array($this, 'get_order_status'),
             'permission_callback' => '__return_true',
         ));
@@ -27,6 +21,10 @@ class MY_Tracker_API {
 
         if (empty($order_id) || empty($billing_email)) {
             return new WP_Error('missing_params', 'لطفاً تمامی فیلدها را پر کنید.', array('status' => 400));
+        }
+
+        if (!function_exists('wc_get_order')) {
+            return new WP_Error('wc_missing', 'ووکامرس فعال نیست.', array('status' => 500));
         }
 
         $order = wc_get_order($order_id);
@@ -49,8 +47,8 @@ class MY_Tracker_API {
         return array(
             'success'        => true,
             'order_number'   => $order->get_order_number(),
-            'date_created'   => wc_format_datetime($order->get_date_created(), 'Y/m/d'),
-            'current_status' => wc_get_order_status_name($status),
+            'date_created'   => function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created(), 'Y/m/d') : '',
+            'current_status' => function_exists('wc_get_order_status_name') ? wc_get_order_status_name($status) : $status,
             'current_step'   => $current_step,
         );
     }

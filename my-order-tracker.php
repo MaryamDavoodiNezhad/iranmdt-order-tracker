@@ -24,18 +24,20 @@ class MY_Order_Tracker {
     }
 
     public function enqueue_assets() {
-        wp_register_style('mot-tracker-css', MOT_TRACKER_URL . 'assets/css/tracker-style.css', array(), '1.0.0');
-        wp_register_script('mot-tracker-js', MOT_TRACKER_URL . 'assets/js/tracker-script.js', array(), '1.0.0', true);
+        wp_enqueue_style('mot-tracker-css', MOT_TRACKER_URL . 'assets/css/tracker-style.css', array(), '1.0.0');
+        wp_enqueue_script('mot-tracker-js', MOT_TRACKER_URL . 'assets/js/tracker-script.js', array(), '1.0.0', true);
+
+        // ارسال آدرس API به فایل JS
+        wp_localize_script('mot-tracker-js', 'motSettings', array(
+            'apiUrl' => esc_url_raw(rest_url('custom/v1/track-order'))
+        ));
     }
 
     public function render_shortcode() {
-        wp_enqueue_style('mot-tracker-css');
-        wp_enqueue_script('mot-tracker-js');
-
         ob_start();
         ?>
         <div class="mot-tracker-container">
-            <form id="mot-tracking-form" class="mot-form">
+            <form id="mot-tracking-form" class="mot-form" action="javascript:void(0);">
                 <input type="text" id="track_order_id" placeholder="شناسه سفارش (ID)" required>
                 <input type="email" id="track_email" placeholder="ایمیل صورتحساب" required>
                 <button type="submit" id="track_btn">پیگیری سفارش</button>
@@ -53,7 +55,6 @@ class MY_Order_Tracker {
                     <div><span>وضعیت فعلی:</span> <strong id="res-order-status">-</strong></div>
                 </div>
 
-                <!-- تایم‌لاین وضعیت -->
                 <div class="stepper-wrapper">
                     <div class="stepper-item step-1">
                         <div class="step-counter">✓</div>
