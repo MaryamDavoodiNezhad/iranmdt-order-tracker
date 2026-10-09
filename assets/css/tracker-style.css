@@ -54,30 +54,30 @@
     margin-bottom: 30px;
 }
 
-/* Stepper / Timeline */
+/* اصلاح کامل خط‌چین تایم‌لاین */
 .stepper-wrapper {
     display: flex;
     justify-content: space-between;
     position: relative;
-    margin-top: 30px;
+    margin-top: 35px;
+    margin-bottom: 25px;
 }
 
 .stepper-wrapper::before {
     content: '';
     position: absolute;
-    top: 20px;
-    left: 10%;
-    right: 10%;
-    height: 3px;
-    background-color: #e5e7eb;
+    top: 21px;
+    left: 12%;
+    right: 12%;
+    height: 0;
+    border-top: 2px dashed #a0aec0; /* خط‌چین واضح و زیبا */
     z-index: 1;
 }
 
 .stepper-item {
     position: relative;
     z-index: 2;
-    background: #fff;
-    padding: 0 10px;
+    padding: 0 5px;
     text-align: center;
     flex: 1;
 }
@@ -93,6 +93,8 @@
     justify-content: center;
     margin: 0 auto 10px;
     border: 2px solid #e5e7eb;
+    position: relative;
+    z-index: 3;
 }
 
 .step-name {
@@ -116,6 +118,36 @@
 .stepper-item.active .step-name {
     color: #2563eb;
     font-weight: bold;
+}
+
+/* استایل جدول و لینک محصول */
+.mot-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.mot-items-table th, 
+.mot-items-table td {
+    border: 1px solid #e5e7eb;
+    padding: 10px 14px;
+    text-align: right;
+}
+
+.mot-items-table th {
+    background-color: #f9fafb;
+    font-weight: bold;
+}
+
+.mot-product-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.mot-product-link:hover {
+    text-decoration: underline;
 }
 
 .mot-msg {

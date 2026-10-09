@@ -75,6 +75,38 @@ class MY_Order_Tracker {
                 </div>
             </div>
         </div>
+
+<!-- // این بخش جدول بعد از تایم‌لاین قرار می‌گیرد -->
+<div id="order-items-wrapper" style="margin-top: 30px;">
+    <h4 style="font-size: 16px; margin-bottom: 15px; font-weight: bold;">مشخصات سفارش</h4>
+    <table class="mot-items-table">
+        <thead>
+            <tr>
+                <th>محصول</th>
+                <th>تعداد</th>
+                <th>مجموع</th>
+            </tr>
+        </thead>
+        <tbody id="res-order-items">
+            <!-- اقلام با JS اینجا رندر می‌شوند -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2"><strong>هزینه حمل و نقل:</strong></td>
+                <td id="res-shipping-total">-</td>
+            </tr>
+            <tr>
+                <td colspan="2"><strong>روش پرداخت:</strong></td>
+                <td id="res-payment-method">-</td>
+            </tr>
+            <tr>
+                <td colspan="2"><strong>قیمت نهایی:</strong></td>
+                <td id="res-grand-total">-</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
         <?php
         return ob_get_clean();
     }
