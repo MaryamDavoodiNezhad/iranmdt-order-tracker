@@ -157,6 +157,30 @@
     border-radius: 6px;
 }
 
+/* Mobile responsive: order tracking form */
+@media (max-width: 480px) {
+    .mot-tracker-container .mot-form {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .mot-tracker-container .mot-form #track_order_id,
+    .mot-tracker-container .mot-form #track_email,
+    .mot-tracker-container .mot-form #track_btn {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        margin: 0;
+    }
+}
+
+
 .mot-msg.error {
     background-color: #fef2f2;
     color: #991b1b;
